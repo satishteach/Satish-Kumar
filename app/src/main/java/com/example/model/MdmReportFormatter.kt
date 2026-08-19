@@ -9,6 +9,7 @@ data class MonthlyMdmSummary(
     val monthName: String,
     val year: String,
     val totalServingDays: Int,
+    val totalHolidaysCount: Int = 0,
     val totalPrimaryMeals: Int,
     val totalUpperPrimaryMeals: Int,
     val totalMealsServed: Int,
@@ -102,9 +103,14 @@ object MdmReportFormatter {
         monthPrefix: String, // e.g. "2026-08"
         logs: List<MdmDailyLog>,
         stockReceipts: List<RiceStockEntry>,
-        initialOpeningStock: Double
+        initialOpeningStock: Double,
+        customWorkingDays: Int? = null
     ): MonthlyMdmSummary {
-        val totalServingDays = logs.size
+        // Only count days where MDM was actually served and not a holiday
+        val actualServingDays = logs.count { !it.isHoliday && (it.primaryAttendance > 0 || it.upperPrimaryAttendance > 0 || it.balvatikaAttendance > 0) }
+        val holidaysCount = logs.count { it.isHoliday }
+        val totalServingDays = customWorkingDays ?: actualServingDays
+
         var totalPrimaryMeals = 0
         var totalUpperPrimaryMeals = 0
         var totalRicePrimaryKg = 0.0
@@ -137,6 +143,7 @@ object MdmReportFormatter {
             monthName = monthName,
             year = year,
             totalServingDays = totalServingDays,
+            totalHolidaysCount = holidaysCount,
             totalPrimaryMeals = totalPrimaryMeals,
             totalUpperPrimaryMeals = totalUpperPrimaryMeals,
             totalMealsServed = totalMealsServed,
@@ -162,6 +169,13 @@ object MdmReportFormatter {
         summary: MonthlyMdmSummary,
         profile: SchoolProfile
     ): String {
+        return generateMcrTextReport(summary, profile)
+    }
+
+    fun generateMcrTextReport(
+        summary: MonthlyMdmSummary,
+        profile: SchoolProfile
+    ): String {
         return buildString {
             appendLine("================================================================")
             appendLine("   झारखंड मध्याह्न भोजन प्राधिकरण (PM POSHAN SCHEME - JHARKHAND)")
@@ -170,6 +184,7 @@ object MdmReportFormatter {
             appendLine("विद्यालय का नाम : ${profile.schoolName}")
             appendLine("U-DISE कोड     : ${profile.udiseCode} | श्रेणी: ${profile.category}")
             appendLine("प्रखंड (Block)  : ${profile.block} | जिला: ${profile.district}")
+            appendLine("संकुल: ${profile.sankulName} | पंचायत: ${profile.panchayat} | गाँव: ${profile.village}")
             appendLine("माह एवं वर्ष    : ${summary.monthName} ${summary.year}")
             appendLine("----------------------------------------------------------------")
             appendLine("1. भौतिक प्रगति (PHYSICAL PROGRESS):")
@@ -189,8 +204,8 @@ object MdmReportFormatter {
             appendLine("   - अंतिम शेष चावल (Closing Balance)   : ${String.format(Locale.US, "%.3f", summary.closingRiceStockKg)} kg")
             appendLine("----------------------------------------------------------------")
             appendLine("3. वित्तीय प्रगति - कुकिंग कॉस्ट (FINANCIAL PROGRESS in ₹):")
-            appendLine("   - प्राथमिक कुकिंग कॉस्ट (₹${profile.rateCookingPrimary}/छात्र)  : ₹${String.format(Locale.US, "%.2f", summary.totalCookingCostPrimary)}")
-            appendLine("   - उच्च प्राथमिक लागत (₹${profile.rateCookingUpperPrimary}/छात्र)    : ₹${String.format(Locale.US, "%.2f", summary.totalCookingCostUpperPrimary)}")
+            appendLine("   - प्राथमिक कुकिंग कॉस्ट (₹${profile.ratePrimary}/छात्र)  : ₹${String.format(Locale.US, "%.2f", summary.totalCookingCostPrimary)}")
+            appendLine("   - उच्च प्राथमिक लागत (₹${profile.rateUpperPrimary}/छात्र)    : ₹${String.format(Locale.US, "%.2f", summary.totalCookingCostUpperPrimary)}")
             appendLine("   - अंडा/फल व्यय (₹${profile.rateEggPerUnit}/नग)         : ₹${String.format(Locale.US, "%.2f", summary.totalEggCost)}")
             appendLine("   - कुल व्यय राशि (Total Expenditure)  : ₹${String.format(Locale.US, "%.2f", summary.totalCookingCostSpent)}")
             appendLine("================================================================")

@@ -25,8 +25,8 @@ class ExampleRobolectricTest {
     @Test
     fun `verify mdm calculation logic with jharkhand norms`() {
         val profile = SchoolProfile(
-            rateCookingPrimary = 5.45,
-            rateCookingUpperPrimary = 8.17,
+            ratePrimary = 5.45,
+            rateUpperPrimary = 8.17,
             rateRicePrimaryGrams = 100.0,
             rateRiceUpperPrimaryGrams = 150.0,
             rateEggPerUnit = 6.00

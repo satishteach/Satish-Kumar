@@ -8,14 +8,16 @@ import com.example.data.dao.MdmDao
 import com.example.data.model.MdmDailyLog
 import com.example.data.model.RiceStockEntry
 import com.example.data.model.SchoolProfile
+import com.example.data.model.UserAccount
 
 @Database(
     entities = [
+        UserAccount::class,
         MdmDailyLog::class,
         RiceStockEntry::class,
         SchoolProfile::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class MdmDatabase : RoomDatabase() {

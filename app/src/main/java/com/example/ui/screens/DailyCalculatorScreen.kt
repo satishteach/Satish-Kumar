@@ -33,14 +33,18 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Egg
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,6 +57,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -110,6 +120,7 @@ fun DailyCalculatorScreen(
     val calcResult by viewModel.liveCalculation.collectAsState()
 
     val scrollState = rememberScrollState()
+    var showEditMenuDialog by remember { mutableStateOf(false) }
 
     // Date Picker Dialog Setup
     val cal = Calendar.getInstance()
@@ -218,7 +229,7 @@ fun DailyCalculatorScreen(
                                 .padding(end = 4.dp),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp)
                         ) {
-                            Text("आज", fontSize = 11.sp)
+                            Text("आज", fontSize = 9.5.sp)
                         }
                     }
                 }
@@ -304,30 +315,46 @@ fun DailyCalculatorScreen(
                         )
                     }
 
-                    if (menuItem.hasEggOrFruit) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = AccentOrange.copy(alpha = 0.18f),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, AccentOrange.copy(alpha = 0.5f))
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (menuItem.hasEggOrFruit) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = AccentOrange.copy(alpha = 0.18f),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, AccentOrange.copy(alpha = 0.5f))
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Egg,
-                                    contentDescription = "Egg Day",
-                                    tint = AmberPrimary,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "अंडा/फल दिवस",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AmberPrimary
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Egg,
+                                        contentDescription = "Egg Day",
+                                        tint = AmberPrimary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "अंडा/फल दिवस",
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AmberPrimary
+                                    )
+                                }
                             }
+                        }
+
+                        Spacer(modifier = Modifier.width(6.dp))
+
+                        IconButton(
+                            onClick = { showEditMenuDialog = true },
+                            modifier = Modifier.size(32.dp).testTag("btn_edit_menu_today")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Edit Today's Menu",
+                                tint = AmberPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
                         }
                     }
                 }
@@ -459,37 +486,57 @@ fun DailyCalculatorScreen(
                     testTag = "input_eggs"
                 )
 
-                // Cooks Present & Remarks
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "उपस्थित रसोइया/संयोजिका संख्या:",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
+                // Cooks Present & Names List
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Default.People,
+                                contentDescription = "Cooks",
+                                tint = AmberPrimary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "उपस्थित रसोइया/संयोजिका संख्या:",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
 
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(
-                            onClick = { viewModel.onCooksPresentChanged(cooksPresent - 1) },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(Icons.Default.Remove, contentDescription = "Minus Cook", modifier = Modifier.size(16.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { viewModel.onCooksPresentChanged(cooksPresent - 1) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Default.Remove, contentDescription = "Minus Cook", modifier = Modifier.size(16.dp))
+                            }
+                            Text(
+                                text = "$cooksPresent",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            )
+                            IconButton(
+                                onClick = { viewModel.onCooksPresentChanged(cooksPresent + 1) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = "Add Cook", modifier = Modifier.size(16.dp))
+                            }
                         }
+                    }
+
+                    if (profile.cookList.isNotEmpty()) {
                         Text(
-                            text = "$cooksPresent",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp)
+                            text = "पंजीकृत रसोइया (${profile.cookList.size}): ${profile.cooksNames}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 9.5.sp
                         )
-                        IconButton(
-                            onClick = { viewModel.onCooksPresentChanged(cooksPresent + 1) },
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = "Add Cook", modifier = Modifier.size(16.dp))
-                        }
                     }
                 }
 
@@ -556,7 +603,7 @@ fun DailyCalculatorScreen(
                             Text(
                                 text = "प्राथ: ${String.format(Locale.US, "%.2f", calcResult.ricePrimaryKg)}k | उच्च: ${String.format(Locale.US, "%.2f", calcResult.riceUpperPrimaryKg)}k",
                                 style = MaterialTheme.typography.bodySmall,
-                                fontSize = 11.sp,
+                                fontSize = 9.5.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -585,7 +632,7 @@ fun DailyCalculatorScreen(
                             Text(
                                 text = "भोजन: ₹${String.format(Locale.US, "%.0f", calcResult.cookingCostPrimary + calcResult.cookingCostUpperPrimary)} + अंडा: ₹${String.format(Locale.US, "%.0f", calcResult.eggCost)}",
                                 style = MaterialTheme.typography.bodySmall,
-                                fontSize = 11.sp,
+                                fontSize = 9.5.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -685,17 +732,19 @@ fun DailyCalculatorScreen(
                         val currentLog = savedLog ?: MdmDailyLog(
                             date = selectedDate,
                             dayOfWeek = menuItem.dayOfWeek,
+                            balvatikaAttendance = 0,
                             primaryAttendance = calcResult.primaryCount,
                             upperPrimaryAttendance = calcResult.upperPrimaryCount,
+                            costBalvatika = 0.0,
+                            costPrimary = calcResult.cookingCostPrimary,
+                            costUpperPrimary = calcResult.cookingCostUpperPrimary,
+                            totalCost = calcResult.totalCookingCost,
+                            grainBalvatikaKg = 0.0,
+                            grainPrimaryKg = calcResult.ricePrimaryKg,
+                            grainUpperPrimaryKg = calcResult.riceUpperPrimaryKg,
+                            totalGrainKg = calcResult.totalRiceKg,
                             eggsDistributed = calcResult.eggCount,
                             menuServed = menuItem.menuTitleHindi,
-                            ricePrimaryKg = calcResult.ricePrimaryKg,
-                            riceUpperPrimaryKg = calcResult.riceUpperPrimaryKg,
-                            totalRiceKg = calcResult.totalRiceKg,
-                            cookingCostPrimary = calcResult.cookingCostPrimary,
-                            cookingCostUpperPrimary = calcResult.cookingCostUpperPrimary,
-                            eggCost = calcResult.eggCost,
-                            totalCookingCost = calcResult.totalCookingCost,
                             cooksPresent = cooksPresent,
                             remarks = remarks
                         )
@@ -728,17 +777,19 @@ fun DailyCalculatorScreen(
                         val currentLog = savedLog ?: MdmDailyLog(
                             date = selectedDate,
                             dayOfWeek = menuItem.dayOfWeek,
+                            balvatikaAttendance = 0,
                             primaryAttendance = calcResult.primaryCount,
                             upperPrimaryAttendance = calcResult.upperPrimaryCount,
+                            costBalvatika = 0.0,
+                            costPrimary = calcResult.cookingCostPrimary,
+                            costUpperPrimary = calcResult.cookingCostUpperPrimary,
+                            totalCost = calcResult.totalCookingCost,
+                            grainBalvatikaKg = 0.0,
+                            grainPrimaryKg = calcResult.ricePrimaryKg,
+                            grainUpperPrimaryKg = calcResult.riceUpperPrimaryKg,
+                            totalGrainKg = calcResult.totalRiceKg,
                             eggsDistributed = calcResult.eggCount,
-                            menuServed = menuItem.menuTitleHindi,
-                            ricePrimaryKg = calcResult.ricePrimaryKg,
-                            riceUpperPrimaryKg = calcResult.riceUpperPrimaryKg,
-                            totalRiceKg = calcResult.totalRiceKg,
-                            cookingCostPrimary = calcResult.cookingCostPrimary,
-                            cookingCostUpperPrimary = calcResult.cookingCostUpperPrimary,
-                            eggCost = calcResult.eggCost,
-                            totalCookingCost = calcResult.totalCookingCost
+                            menuServed = menuItem.menuTitleHindi
                         )
                         val sms = MdmReportFormatter.generateDailySmsText(currentLog, profile)
                         copyToClipboard(context, sms, "दैनिक MDM SMS फॉर्मेट कॉपी हुआ!")
@@ -763,8 +814,110 @@ fun DailyCalculatorScreen(
             }
         }
 
+        if (showEditMenuDialog) {
+            EditDayMenuDialog(
+                dayName = menuItem.dayOfWeek.uppercase(),
+                currentMenuItem = menuItem,
+                onDismiss = { showEditMenuDialog = false },
+                onSave = { newTitle, hasEgg, ingr ->
+                    viewModel.updateWeeklyMenuItem(
+                        dayKey = menuItem.dayOfWeek.uppercase(),
+                        menuTitleHindi = newTitle,
+                        hasEggOrFruit = hasEgg,
+                        ingredients = ingr
+                    )
+                    showEditMenuDialog = false
+                    Toast.makeText(context, "आज का मेनू अपडेट हुआ!", Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
     }
+}
+
+@Composable
+fun EditDayMenuDialog(
+    dayName: String,
+    currentMenuItem: com.example.model.WeeklyMenuItem,
+    onDismiss: () -> Unit,
+    onSave: (String, Boolean, String) -> Unit
+) {
+    var title by remember { mutableStateOf(currentMenuItem.menuTitleHindi) }
+    var hasEgg by remember { mutableStateOf(currentMenuItem.hasEggOrFruit) }
+    var ingredients by remember { mutableStateOf(currentMenuItem.ingredients) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Restaurant, contentDescription = null, tint = AmberPrimary)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("मेनू संपादित करें (${currentMenuItem.dayHindi})", fontWeight = FontWeight.Bold)
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("भोजन विवरण (Menu Title)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    singleLine = false,
+                    maxLines = 3
+                )
+
+                OutlinedTextField(
+                    value = ingredients,
+                    onValueChange = { ingredients = it },
+                    label = { Text("सामग्री (Ingredients)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    singleLine = false,
+                    maxLines = 2
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Egg, contentDescription = null, tint = AccentOrange, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("क्या आज अंडा/फल देना है?", style = MaterialTheme.typography.bodyMedium)
+                    }
+
+                    Switch(
+                        checked = hasEgg,
+                        onCheckedChange = { hasEgg = it },
+                        colors = SwitchDefaults.colors(checkedTrackColor = AccentOrange)
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    if (title.isNotBlank()) {
+                        onSave(title.trim(), hasEgg, ingredients.trim())
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = AmberPrimary)
+            ) {
+                Text("सुरक्षित करें")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("रद्द करें")
+            }
+        }
+    )
 }
 
 @Composable
@@ -802,7 +955,7 @@ private fun AttendanceStepperCard(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        fontSize = 11.sp,
+                        fontSize = 9.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -891,7 +1044,7 @@ private fun IngredientRowItem(
             Text(
                 text = normText,
                 style = MaterialTheme.typography.bodySmall,
-                fontSize = 10.sp,
+                fontSize = 8.5.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

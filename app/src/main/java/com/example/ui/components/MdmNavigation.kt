@@ -1,7 +1,11 @@
 package com.example.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
@@ -91,6 +97,7 @@ enum class MdmNavTab(
 fun MdmHeaderBar(
     schoolProfile: SchoolProfile,
     onProfileClick: () -> Unit,
+    onAuthClick: () -> Unit = onProfileClick,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -121,26 +128,47 @@ fun MdmHeaderBar(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    colors = listOf(AmberPrimary, SaffronSecondary)
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
+                    // Official Logos Combo (Jharkhand Gov Emblem + PM POSHAN Logo)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy((-8).dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.RestaurantMenu,
-                            contentDescription = "PM POSHAN Jharkhand",
-                            tint = Color.White,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        Surface(
+                            shape = CircleShape,
+                            shadowElevation = 2.dp,
+                            color = Color.White,
+                            modifier = Modifier
+                                .size(38.dp)
+                                .border(1.dp, GreenPoshan.copy(alpha = 0.4f), CircleShape)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_logo_jharkhand),
+                                contentDescription = "Government of Jharkhand Emblem",
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .padding(2.dp)
+                            )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            shadowElevation = 2.dp,
+                            color = Color.White,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .border(1.dp, AmberPrimary.copy(alpha = 0.4f), CircleShape)
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_logo_pm_poshan),
+                                contentDescription = "PM POSHAN Logo",
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .padding(2.dp)
+                            )
+                        }
                     }
 
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Spacer(modifier = Modifier.width(10.dp))
 
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -149,7 +177,7 @@ fun MdmHeaderBar(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
-                                letterSpacing = 0.5.sp
+                                letterSpacing = 0.3.sp
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Surface(
@@ -158,7 +186,7 @@ fun MdmHeaderBar(
                             ) {
                                 Text(
                                     text = "MDM 2026",
-                                    fontSize = 10.sp,
+                                    fontSize = 9.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = GreenPoshan,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -185,31 +213,64 @@ fun MdmHeaderBar(
                     }
                 }
 
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier
-                        .testTag("header_profile_chip")
-                        .clip(RoundedCornerShape(20.dp))
-                        .clickable { onProfileClick() }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = AmberPrimary.copy(alpha = 0.15f),
+                        modifier = Modifier
+                            .testTag("header_auth_chip")
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable { onAuthClick() }
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.School,
-                            contentDescription = "School Settings",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "प्रोफ़ाइल",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AccountCircle,
+                                contentDescription = "Login / Signup",
+                                tint = AmberPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "लॉगिन",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = AmberPrimary
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .testTag("header_profile_chip")
+                            .clip(RoundedCornerShape(20.dp))
+                            .clickable { onProfileClick() }
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.School,
+                                contentDescription = "School Settings",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "प्रोफ़ाइल",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -245,7 +306,7 @@ fun MdmBottomNavigationBar(
                 label = {
                     Text(
                         text = tab.titleHindi,
-                        fontSize = 11.sp,
+                        fontSize = 9.5.sp,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
