@@ -1,0 +1,6 @@
+{
+  "name": "Jharkhand MDM Calculator & Report",
+  "description": "Mid-Day Meal & PM POSHAN daily calculator, rice stock register, and monthly report generator for Jharkhand schools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
